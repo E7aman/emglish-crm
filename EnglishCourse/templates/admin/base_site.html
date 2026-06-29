@@ -1,0 +1,316 @@
+{% extends "english/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} · Classbook Admin{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'admin/css/base.css' %}">
+    
+    <style>
+        /* ── Защита сайдбара от Django CSS ── */
+        .app-shell .sidebar { all: revert; 
+            width: var(--sidebar-w) !important;
+            flex-shrink: 0 !important;
+            background: radial-gradient(circle at 18% 8%, rgba(127,110,251,.10), transparent 45%), var(--ink-900) !important;
+            color: var(--text-soft) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 28px 18px !important;
+            position: sticky !important;
+            top: 0 !important;
+            height: 100vh !important;
+            border-right: 1px solid var(--paper-line) !important;
+        }
+        .app-shell .sidebar-nav {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 3px !important;
+            flex: 1 !important;
+        }
+        .app-shell .nav-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 11px !important;
+            padding: 10px 12px !important;
+            border-radius: var(--radius-m) !important;
+            font-size: 14.5px !important;
+            font-weight: 500 !important;
+            color: var(--text-soft) !important;
+            text-decoration: none !important;
+            background: transparent !important;
+            transition: background .15s ease, color .15s ease !important;
+        }
+        .app-shell .nav-item:hover {
+            background: rgba(255,255,255,.06) !important;
+            color: var(--text-main) !important;
+        }
+        .app-shell .nav-item.is-active {
+            background: rgba(127,110,251,.16) !important;
+            color: var(--chalk-amber) !important;
+        }
+        .app-shell .nav-item.is-active .nav-icon,
+        .app-shell .nav-item.is-active svg {
+            color: var(--chalk-amber) !important;
+        }
+        .app-shell .nav-icon {
+            width: 19px !important;
+            height: 19px !important;
+            flex-shrink: 0 !important;
+        }
+
+
+        #header, #user-tools, .breadcrumbs, .messagelist { display: none !important; }
+        #content { padding: 0 !important; background: transparent !important; }
+
+        /* ── Глобальный тёмный фон для всей страницы (Django ставит светлый body) ── */
+        body { background: var(--paper) !important; color: var(--text-main) !important; }
+        #container, #main, #content-main, .colM { background: transparent !important; }
+
+        /* ── Карточки-модули ── */
+        .app-shell .module,
+        .app-shell #recent-actions-module {
+            background: var(--paper-card) !important;
+            border: 1px solid var(--paper-line) !important;
+            border-radius: var(--radius-m) !important;
+            box-shadow: var(--shadow-card) !important;
+            overflow: hidden;
+            margin-bottom: 24px !important;
+        }
+
+        /* ── Заголовки модулей — в стиле карточек основного сайта ── */
+        .app-shell .module h2,
+        .app-shell .module caption,
+        .app-shell .module h3.module-title {
+            background: transparent !important;
+            color: var(--text-soft) !important;
+            font-family: var(--font-mono) !important;
+            padding: 14px 20px !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            letter-spacing: .08em !important;
+            text-transform: uppercase !important;
+            margin: 0 !important;
+            border: none !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+        }
+
+        /* ── Таблицы: весь фон тёмный ── */
+        .app-shell table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            margin: 0 !important;
+            background: var(--paper-card) !important;
+        }
+        .app-shell thead th,
+        .app-shell thead td {
+            background: var(--ink-800) !important;
+            color: var(--text-soft) !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+            font-size: 12px !important;
+            text-transform: uppercase !important;
+            letter-spacing: .05em !important;
+            font-weight: 600 !important;
+            padding: 10px 20px !important;
+        }
+        .app-shell th,
+        .app-shell td {
+            padding: 14px 20px !important;
+            text-align: left !important;
+            border: none !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+            box-sizing: border-box !important;
+            background: transparent !important;
+            color: var(--text-main) !important;
+        }
+        /* перебиваем Django tr.row1 / tr.row2 */
+        .app-shell tr,
+        .app-shell tr.row1,
+        .app-shell tr.row2,
+        .app-shell tbody tr {
+            background: var(--paper-card) !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+        }
+        .app-shell tbody tr:hover {
+            background: var(--ink-700) !important;
+        }
+        .app-shell tr:last-child,
+        .app-shell tbody tr:last-child {
+            border-bottom: none !important;
+        }
+
+        /* ── Ссылки в таблицах ── */
+        .app-shell th a,
+        .app-shell td a {
+            color: var(--text-main) !important;
+            text-decoration: none !important;
+        }
+        .app-shell th a:hover,
+        .app-shell td a:hover {
+            color: var(--chalk-amber) !important;
+        }
+        .app-shell a.addlink {
+            color: var(--chalk-green) !important;
+            font-weight: 600 !important;
+        }
+        .app-shell a.changelink {
+            color: var(--text-soft) !important;
+            font-weight: 500 !important;
+        }
+        .app-shell a.addlink:hover { color: var(--chalk-green) !important; opacity: .8; }
+        .app-shell a.changelink:hover { color: var(--chalk-amber) !important; }
+
+        /* ── Сортировка в шапке таблицы (change_list) ── */
+        .app-shell thead th.sorted,
+        .app-shell thead th a {
+            color: var(--text-soft) !important;
+        }
+        .app-shell thead th.sorted a,
+        .app-shell thead th a:hover {
+            color: var(--chalk-amber) !important;
+        }
+        .app-shell .sorted .text::after { border-top-color: var(--chalk-amber) !important; }
+
+        /* ── Поиск и фильтры ── */
+        .app-shell #toolbar,
+        .app-shell #changelist-search {
+            background: var(--ink-800) !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+            padding: 14px 20px !important;
+        }
+        .app-shell #searchbar {
+            background: var(--ink-900) !important;
+            border: 1px solid var(--paper-line) !important;
+            color: var(--text-main) !important;
+            border-radius: var(--radius-s) !important;
+            padding: 8px 12px !important;
+        }
+        .app-shell #searchbar:focus {
+            border-color: var(--chalk-amber) !important;
+            box-shadow: 0 0 0 3px rgba(127,110,251,.18) !important;
+        }
+        .app-shell #search-form input[type="submit"] {
+            background: var(--chalk-amber) !important;
+            color: #fff !important;
+            border: none !important;
+            border-radius: var(--radius-s) !important;
+            padding: 8px 14px !important;
+            cursor: pointer !important;
+            font-weight: 600 !important;
+        }
+
+        /* ── Панель фильтров справа ── */
+        .app-shell #changelist-filter {
+            background: var(--ink-800) !important;
+            border-left: 1px solid var(--paper-line) !important;
+            color: var(--text-main) !important;
+        }
+        .app-shell #changelist-filter h2 {
+            background: var(--ink-900) !important;
+            color: var(--text-main) !important;
+        }
+        .app-shell #changelist-filter h3 {
+            color: var(--text-soft) !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+        }
+        .app-shell #changelist-filter ul li a {
+            color: var(--text-soft) !important;
+        }
+        .app-shell #changelist-filter ul li a:hover,
+        .app-shell #changelist-filter ul li.selected a {
+            color: var(--chalk-amber) !important;
+        }
+
+        /* ── Пагинация ── */
+        .app-shell .paginator {
+            background: var(--ink-800) !important;
+            border-top: 1px solid var(--paper-line) !important;
+            color: var(--text-soft) !important;
+            padding: 12px 20px !important;
+        }
+        .app-shell .paginator a { color: var(--chalk-amber) !important; }
+        .app-shell .paginator .this-page {
+            background: var(--chalk-amber) !important;
+            color: #fff !important;
+            border-radius: 6px !important;
+            padding: 3px 8px !important;
+        }
+
+        /* ── Actions select (bulk action) ── */
+        .app-shell .actions {
+            background: var(--ink-800) !important;
+            border-bottom: 1px solid var(--paper-line) !important;
+            padding: 10px 20px !important;
+        }
+        .app-shell .actions select {
+            background: var(--ink-900) !important;
+            color: var(--text-main) !important;
+            border-color: var(--paper-line) !important;
+            border-radius: var(--radius-s) !important;
+        }
+        .app-shell .actions button[type="submit"] {
+            background: var(--paper-card) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--paper-line) !important;
+            border-radius: var(--radius-s) !important;
+            padding: 6px 12px !important;
+            cursor: pointer !important;
+        }
+        .app-shell .actions button[type="submit"]:hover {
+            background: var(--ink-700) !important;
+            border-color: var(--chalk-amber) !important;
+        }
+
+        /* ── Чекбоксы ── */
+        .app-shell input[type="checkbox"] {
+            accent-color: var(--chalk-amber) !important;
+        }
+
+        /* ── Кнопки object-tools (Add, History) ── */
+        .app-shell .object-tools a {
+            background: var(--chalk-amber) !important;
+            color: #fff !important;
+            border-radius: var(--radius-s) !important;
+            padding: 8px 16px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            border: none !important;
+        }
+        .app-shell .object-tools a:hover {
+            background: var(--chalk-amber-dk) !important;
+        }
+
+        /* ── Recent actions: сброс маркеров ── */
+        .app-shell ul.actionlist { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+        .app-shell ul.actionlist li { list-style: none !important; list-style-type: none !important; background: none !important; }
+        .app-shell ul.actionlist li::before { content: none !important; display: none !important; }
+
+        /* ── Счётчик выбранных строк ── */
+        #action-counter { color: var(--text-soft) !important; }
+
+        /* ── Всплывающие подсказки ── */
+        .app-shell .help { color: var(--text-faint) !important; }
+    </style>
+{% endblock %}
+
+{% block header_eyebrow %}<span class="eyebrow">Админ-панель</span>{% endblock %}
+{% block page_title %}{% if title %}{{ title }}{% else %}Управление сайтом{% endif %}{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Подсвечиваем "Админка" в сайдбаре когда мы в /admin/
+  document.querySelectorAll('.nav-item').forEach(function(el) {
+    if (el.getAttribute('href') && window.location.pathname.startsWith(el.getAttribute('href')) && el.getAttribute('href') !== '/') {
+      el.classList.add('is-active');
+    }
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+    <div id="content" class="{% block coltype %}colM{% endblock %}">
+        {% block admin_content %}
+            {{ content }}
+        {% endblock %}
+    </div>
+{% endblock %}

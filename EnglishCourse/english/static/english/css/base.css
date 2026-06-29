@@ -1,0 +1,348 @@
+/* ==========================================================
+   CLASSBOOK — design tokens
+   Тема: премиальный тёмный дашборд / фиолетовый акцент
+   ========================================================== */
+
+:root{
+  /* --- цвет --- */
+  --ink-900:        #131316;   /* глубокий угольный — сайдбар, фон страницы */
+  --ink-800:        #1A1A1E;   /* графитовые карточки */
+  --ink-700:        #202025;   /* hover-состояния, чуть светлее карточки */
+  --paper:          #131316;   /* фон рабочей зоны (бывш. "бумага") */
+  --paper-line:     #26262B;   /* разделители/границы */
+  --paper-card:      #1A1A1E;
+  --text-main:      #E4E4E6;
+  --text-soft:      #9A9AA2;
+  --text-faint:     #7E7E86;
+
+  --chalk-amber:    #7F6EFB;   /* основной акцент — фиолетовый неон */
+  --chalk-amber-dk: #6C5CE7;
+  --chalk-green:    #4FCB8D;   /* оплачено / finished */
+  --chalk-green-bg: rgba(79,203,141,.14);
+  --chalk-red:      #F0625F;   /* долг / canceled */
+  --chalk-red-bg:   rgba(240,98,95,.14);
+  --chalk-grey:     #7E7E86;   /* не оплачено / нейтрально */
+  --chalk-grey-bg:  rgba(126,126,134,.14);
+
+  /* --- алиасы фирменной палитры (для удобства чтения) --- */
+  --body-bg:        var(--ink-900);
+  --accent-purple:  var(--chalk-amber);
+  --accent-purple-dk: var(--chalk-amber-dk);
+
+  /* --- типографика --- */
+  --font-display: 'Inter', -apple-system, sans-serif;
+  --font-body:    'Inter', -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'SFMono-Regular', monospace;
+
+  /* --- геометрия --- */
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 16px;
+  --sidebar-w: 248px;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px -8px rgba(0,0,0,.45);
+  --shadow-pop:  0 12px 32px -8px rgba(0,0,0,.55);
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--text-main);
+  background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{ font-family:var(--font-display); margin:0; font-weight:600; }
+p{ margin:0; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; }
+ul{ margin:0; padding:0; list-style:none; }
+
+:focus-visible{
+  outline: 2.5px solid var(--chalk-amber);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}
+
+/* ==========================================================
+   LAYOUT SHELL
+   ========================================================== */
+.app-shell{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ---------------- SIDEBAR ---------------- */
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(127,110,251,.10), transparent 45%),
+    var(--ink-900);
+  color:var(--text-soft);
+  display:flex;
+  flex-direction:column;
+  padding:28px 18px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  border-right:1px solid var(--paper-line);
+}
+
+.sidebar-brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 6px 28px;
+}
+.brand-mark{
+  width:38px; height:38px;
+  border-radius:10px;
+  background:linear-gradient(155deg, var(--chalk-amber), var(--chalk-amber-dk));
+  color:#fff;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:17px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 4px 12px -2px rgba(127,110,251,.45);
+}
+.brand-text{ display:flex; flex-direction:column; line-height:1.25; }
+.brand-name{ font-family:var(--font-display); font-weight:600; font-size:17px; color:var(--text-main); }
+.brand-sub{ font-size:11px; color:var(--text-faint); letter-spacing:.02em; }
+
+.sidebar-nav{ display:flex; flex-direction:column; gap:3px; flex:1; }
+.nav-item{
+  display:flex; align-items:center; gap:11px;
+  padding:10px 12px;
+  border-radius:var(--radius-m);
+  font-size:14.5px; font-weight:500;
+  color:var(--text-soft);
+  transition:background .15s ease, color .15s ease, transform .15s ease;
+}
+.nav-icon{ width:19px; height:19px; flex-shrink:0; }
+.nav-item:hover{ background:rgba(255,255,255,.06); color:var(--text-main); }
+.nav-item.is-active{
+  background:rgba(127,110,251,.16);
+  color:var(--chalk-amber);
+}
+.nav-item.is-active .nav-icon{ color:var(--chalk-amber); }
+
+.sidebar-footer{ display:flex; align-items:center; gap:8px; padding-top:16px; border-top:1px solid var(--paper-line); }
+.user-card{ display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
+.user-avatar{
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(155deg, var(--chalk-amber), var(--chalk-amber-dk));
+  color:#fff; font-family:var(--font-display); font-weight:600; font-size:14px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  border:1px solid var(--paper-line);
+}
+.user-meta{ display:flex; flex-direction:column; min-width:0; }
+.user-name{ font-size:13.5px; font-weight:600; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-role{ font-size:11px; color:var(--text-faint); }
+.logout-form{ flex-shrink:0; }
+.logout-btn{
+  width:34px; height:34px; border-radius:9px;
+  border:1px solid var(--paper-line); background:var(--paper-card);
+  color:var(--text-soft); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background .15s, color .15s;
+}
+.logout-btn svg{ width:17px; height:17px; }
+.logout-btn:hover{ background:var(--chalk-red); color:#fff; border-color:transparent; }
+
+/* ---------------- MAIN COLUMN ---------------- */
+.main-col{ flex:1; min-width:0; display:flex; flex-direction:column; }
+
+.topbar{
+  display:flex; align-items:center; gap:16px;
+  padding:22px 36px;
+  border-bottom:1px solid var(--paper-line);
+  background:rgba(19,19,22,.85);
+  backdrop-filter: blur(6px);
+  position:sticky; top:0; z-index:20;
+}
+.topbar-menu-btn{ display:none; }
+.topbar-titleblock{ flex:1; min-width:0; }
+.eyebrow{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--chalk-amber);
+  margin-bottom:3px;
+}
+.topbar-title{ font-size:27px; color:var(--text-main); letter-spacing:-.01em; }
+.topbar-actions{ display:flex; gap:10px; flex-shrink:0; }
+
+.content-area{ flex:1; padding:32px 36px 64px; max-width:1280px; }
+
+.flash-stack{ display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.flash{
+  padding:12px 16px; border-radius:var(--radius-m);
+  font-size:14px; font-weight:500;
+  background:var(--chalk-green-bg); color:var(--chalk-green);
+  border:1px solid rgba(79,203,141,.25);
+}
+.flash-error{ background:var(--chalk-red-bg); color:var(--chalk-red); border-color:rgba(240,98,95,.25); }
+
+/* ==========================================================
+   BUTTONS (shared)
+   ========================================================== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:10px 18px;
+  border-radius:var(--radius-m);
+  font-size:14px; font-weight:600;
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:transform .12s ease, box-shadow .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  white-space:nowrap;
+}
+.btn svg{ width:16px; height:16px; }
+.btn:active{ transform:translateY(1px) scale(.99); }
+
+.btn-primary{ background:var(--ink-700); color:var(--text-main); box-shadow:0 2px 0 0 rgba(0,0,0,.3); border-color:var(--paper-line); }
+.btn-primary:hover{ background:var(--paper-line); }
+
+.btn-amber{ background:var(--chalk-amber); color:#fff; box-shadow:0 2px 0 0 rgba(108,92,231,.35); }
+.btn-amber:hover{ background:var(--chalk-amber-dk); }
+
+.btn-ghost{ background:transparent; color:var(--text-main); border-color:var(--paper-line); }
+.btn-ghost:hover{ background:var(--paper-card); border-color:var(--text-faint); }
+
+.btn-danger{ background:transparent; color:var(--chalk-red); border-color:rgba(199,84,80,.35); }
+.btn-danger:hover{ background:var(--chalk-red); color:#fff; border-color:transparent; }
+
+.btn-sm{ padding:7px 13px; font-size:13px; }
+.btn-icon{ padding:8px; }
+
+/* ==========================================================
+   FORM FIELDS (global) — input / select / textarea
+   Применяется ко всем формам сайта, включая .period-input
+   ========================================================== */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input:not([type]),
+select,
+textarea{
+  font-family:var(--font-body);
+  font-size:15px;
+  color:var(--text-main);
+  background:var(--ink-900);
+  border:1px solid var(--paper-line);
+  border-radius:var(--radius-m);
+  padding:10px 14px;
+  outline:none;
+  color-scheme: dark;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="tel"]:hover,
+input[type="number"]:hover,
+input[type="password"]:hover,
+input[type="search"]:hover,
+input[type="date"]:hover,
+input[type="time"]:hover,
+input[type="datetime-local"]:hover,
+input:not([type]):hover,
+select:hover,
+textarea:hover{
+  border-color:var(--chalk-amber);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+input[type="search"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="datetime-local"]:focus,
+input:not([type]):focus,
+select:focus,
+textarea:focus{
+  border-color:var(--chalk-amber);
+  box-shadow:0 0 0 3px rgba(127,110,251,.18);
+}
+
+input::placeholder, textarea::placeholder{
+  color:var(--text-faint);
+}
+
+/* Иконка открытия календаря/часов в полях даты — делаем светлой */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator{
+  filter: invert(0.85);
+  cursor:pointer;
+}
+
+select option{
+  background:var(--ink-900);
+  color:var(--text-main);
+}
+
+/* Подавляем автозаполнение Chrome, которое подсвечивает поля белым/жёлтым */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill{
+  -webkit-text-fill-color: var(--text-main) !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--ink-900) inset !important;
+  box-shadow: 0 0 0px 1000px var(--ink-900) inset !important;
+  caret-color: var(--text-main);
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+@media (max-width: 900px){
+  .sidebar{
+    position:fixed; left:0; top:0; z-index:50;
+    transform:translateX(-104%);
+    transition:transform .25s ease;
+    box-shadow:var(--shadow-pop);
+  }
+  .sidebar.is-open{ transform:translateX(0); }
+  .topbar-menu-btn{
+    display:flex; align-items:center; justify-content:center;
+    width:38px; height:38px; border-radius:9px;
+    border:1px solid var(--paper-line); background:var(--paper-card);
+    color:var(--text-main); cursor:pointer; flex-shrink:0;
+  }
+  .topbar{ padding:18px 18px; }
+  .content-area{ padding:22px 18px 48px; }
+  .topbar-title{ font-size:21px; }
+}
+.brand-logo-kids {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  
+  /* Подключаем картинку напрямую через CSS */
+  /* Относительный путь ../img/ поднимется из папки css и зайдет в img */
+  background-image: url('../img/smart_kids.jpeg');
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  
+  /* Делает белый фон лампочки прозрачным на темном сайдбаре */
+  mix-blend-mode: screen; 
+  
+  /* Добавляем сочности неоновым цветам */
+  filter: contrast(1.2) brightness(1.1);
+}

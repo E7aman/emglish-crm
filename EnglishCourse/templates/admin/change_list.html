@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls i18n admin_list %}
+
+{% block admin_breadcrumbs %}
+    <div class="breadcrumbs">
+        <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+        &rsaquo; <a href="{% url 'admin:app_list' app_label=cl.opts.app_label %}">{{ cl.opts.app_config.verbose_name }}</a>
+        &rsaquo; {{ cl.opts.verbose_name_plural|capfirst }}
+    </div>
+{% endblock %}
+
+{% block admin_content %}
+  <div id="content-main">
+    {% block object-tools %}
+        <ul class="object-tools" style="margin: 0 0 16px 0; padding: 0; display: flex; justify-content: flex-end;">
+          {% block object-tools-items %}
+            {% change_list_object_tools %}
+          {% endblock %}
+        </ul>
+    {% endblock %}
+    
+    <div class="module{% if cl.has_filters %} filtered{% endif %}" id="changelist" style="background: var(--paper-card); border-radius: var(--radius-m);">
+      <div class="changelist-form-container">
+        <form id="changelist-form" method="post"{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/multipart/form-data"{% endif %} novalidate>{% csrf_token %}
+        {% if cl.formset %}
+          <div>{{ cl.formset.management_form }}</div>
+        {% endif %}
+
+        {% block result_list %}
+          {% search_form cl %}
+          {% result_list cl %}
+        {% endblock %}
+        {% block pagination %}{% pagination cl %}{% endblock %}
+        
+        {% if cl.formset and cl.has_editable_fields %}
+          <div class="submit-row" style="padding: 16px; background: var(--paper-card); border-top: 1px solid var(--paper-line); display: flex; justify-content: flex-end; gap: 10px;">
+            <input type="submit" name="_save" class="default" value="{% translate 'Save' %}">
+          </div>
+        {% endif %}
+        </form>
+      </div>
+      {% block filters %}
+        {% if cl.has_filters %}
+          <div id="changelist-filter">
+            <h2>{% translate 'Filter' %}</h2>
+            {% if cl.has_active_filters %}<h3 id="changelist-filter-clear"><a href="{{ cl.clear_all_filters_qs }}">{% translate 'Clear all filters' %}</a></h3>{% endif %}
+            {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+          </div>
+        {% endif %}
+      {% endblock %}
+    </div>
+  </div>
+{% endblock %}

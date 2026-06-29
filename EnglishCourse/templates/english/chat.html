@@ -1,0 +1,109 @@
+{% extends "english/base.html" %}
+
+{% block title %}Чаты · Classbook{% endblock %}
+{% block page_title %}Внутренние чаты{% endblock %}
+
+{% block content %}
+<div style="display: flex; height: calc(100vh - 140px); background: #ffffff; border: 1px solid var(--paper-line); border-radius: 8px; overflow: hidden; margin-top: 10px;">
+  
+  <div style="width: 280px; border-right: 1px solid var(--paper-line); display: flex; flex-direction: column; background: var(--paper);">
+    <div style="padding: 16px; font-weight: 600; border-bottom: 1px solid var(--paper-line); color: #ffffff;">Коллеги</div>
+    <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px;">
+      {% for u in users %}
+        <a href="?with_user={{ u.id }}" 
+           style="display: block; padding: 12px; border-radius: 6px; text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 14px; transition: background 0.2s;
+                  {% if active_recipient.id == u.id %}background: var(--ink-900); color: #fff;{% else %}hover: background: rgba(0,0,0,0.03);{% endif %}">
+          👤 {{ u.first_name|default:u.username }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="flex: 1; display: flex; flex-direction: column; background: var(--ink-900);">
+    {% if active_recipient %}
+      <div style="padding: 16px; border-bottom: 1px solid var(--paper-line); font-weight: 600; color: #ffffff;">
+        Диалог с: {{ active_recipient.first_name|default:active_recipient.username }}
+      </div>
+
+      <div id="chat-box" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: var(--ink-900);">
+        {% for msg in messages_history %}
+          <div style="display: flex; flex-direction: column; max-width: 70%; 
+                      {% if msg.sender == request.user %}align-self: flex-end; align-items: flex-end;{% else %}align-self: flex-start; align-items: flex-start;{% endif %}">
+              
+              <div style="padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; background: var(--ink-700); color: #ffffff;
+                          {% if msg.sender == request.user %}border-bottom-right-radius: 2px; background: #5045aa;{% else %}border-bottom-left-radius: 2px;{% endif %}">
+              {{ msg.text }}
+            </div>
+            <small style="font-size: 11px; color: var(--text-faint); margin-top: 4px;">
+              {{ msg.timestamp|date:"H:i" }}
+            </small>
+          </div>
+        {% empty %}
+          <div style="text-align: center; color: var(--text-faint); margin-top: 40px; font-size: 14px;">Здесь будет история ваших сообщений. Напишите что-нибудь!</div>
+        {% endfor %}
+      </div>
+
+      <form method="post" style="padding: 16px; border-top: 1px solid var(--paper-line); display: flex; gap: 12px; background: transparent;">
+  {% csrf_token %}
+  
+  <input type="text" 
+         name="text" 
+         placeholder="Введите сообщение..." 
+         required 
+         autocomplete="off" 
+         style="flex: 1; height: 42px; padding: 0 12px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--ink-900); color: #ffffff;">
+         
+  <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 20px;">Отправить</button>
+</form>
+      
+    {% else %}
+      <div style="flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-faint); font-size: 15px; background: var(--paper);">
+        ← Выберите коллегу из списка слева, чтобы начать переписку
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  // Скроллим чат вниз при первой загрузке
+  const chatBox = document.getElementById('chat-box');
+  if (chatBox) {
+      chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // Получаем текущие параметры URL (чтобы знать, с кем открыт диалог)
+  const urlParams = new URLSearchParams(window.location.search);
+  const withUser = urlParams.get('with_user');
+
+  // Если чат с кем-то выбран, запускаем таймер автообновления
+  if (withUser) {
+      setInterval(() => {
+          // Делаем AJAX-запрос к текущему URL чата
+          fetch(window.location.href)
+              .then(response => response.text())
+              .then(html => {
+                  // Создаем виртуальный парсер для полученной страницы
+                  const parser = new DOMParser();
+                  const doc = parser.parseFromString(html, 'text/html');
+                  
+                  // Вытаскиваем новое окно сообщений из ответа
+                  const newChatBox = doc.getElementById('chat-box');
+                  
+                  // Если количество сообщений изменилось — обновляем блок на экране
+                  if (newChatBox && chatBox && newChatBox.innerHTML !== chatBox.innerHTML) {
+                      const wasAtBottom = chatBox.scrollHeight - chatBox.scrollTop <= chatBox.clientHeight + 100;
+                      
+                      chatBox.innerHTML = newChatBox.innerHTML;
+                      
+                      // Если юзер читал старые сообщения наверху, не дергаем экран,
+                      // но если он был внизу — роняем скролл до упора вниз
+                      if (wasAtBottom) {
+                          chatBox.scrollTop = chatBox.scrollHeight;
+                      }
+                  }
+              })
+              .catch(err => console.log('Ошибка обновления чата:', err));
+      }, 3000); // Интервал — 3 секунды. Можно поставить 2000 (2 сек)
+  }
+</script>
+{% endblock %}

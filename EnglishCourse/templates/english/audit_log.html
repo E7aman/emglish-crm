@@ -1,0 +1,30 @@
+{% extends "english/base.html" %}
+{% load static %}
+{% block title %}Журнал действий{% endblock %}
+
+{% block header_eyebrow %}<span class="eyebrow">История изменений в CRM</span>{% endblock %}
+{% block page_title %}Журнал аудита{% endblock %}
+
+{% block content %}
+<div style="background: #1a1a1e; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow: hidden; font-family: 'Inter', sans-serif;">
+  {% if logs %}
+    <div style="display: flex; flex-direction: column;">
+      {% for log in logs %}
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #f0ede4; gap: 20px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-weight: 500; color: #ffffff;">{{ log.action_text }}</span>
+          <span style="font-size: 0.85em; color: #7F6EFB;">Исполнитель: <strong>{{ log.user.username }}</strong></span>
+        </div>
+        <div style="font-size: 0.85em; color: #7F6EFB; white-space: nowrap; font-family: 'JetBrains Mono', monospace;">
+          {{ log.timestamp|date:"d.m.Y H:i" }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="padding: 40px; text-align: center; color: #7F6EFB;">
+      История действий пока пуста.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

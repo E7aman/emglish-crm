@@ -1,0 +1,85 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block admin_content %}
+<div class="admin-dashboard-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: flex-start; margin-top: 16px;">
+    
+    {# Левая колонка: Блоки приложений и управление моделями #}
+    <div class="apps-column" style="display: flex; flex-direction: column; gap: 24px;">
+    {% if app_list %}
+        {% for app in app_list %}
+            <div class="app-{{ app.app_label }} module" style="margin-bottom: 0;">
+                <h2>
+                    <a href="{{ app.app_url }}" class="section" style="color: #fff; text-decoration: none;">{{ app.name }}</a>
+                </h2>
+                <table style="width: 100%; border-collapse: collapse; background: var(--paper-card);">
+                {% for model in app.models %}
+                    <tr class="model-{{ model.object_name|lower }}">
+                    {% if model.admin_url %}
+                        <th scope="row">
+                            <a href="{{ model.admin_url }}" style="color: var(--text-main); text-decoration: none; font-weight: 500; font-family: var(--font-body);">{{ model.name }}</a>
+                        </th>
+                    {% else %}
+                        <th scope="row" style="color: var(--text-soft);">{{ model.name }}</th>
+                    {% endif %}
+
+                    <td style="text-align: right; display: flex; gap: 16px; justify-content: flex-end; align-items: center;">
+                    {% if model.add_url %}
+                        <a href="{{ model.add_url }}" class="addlink" style="font-size: 13px; color: var(--chalk-amber-dk); text-decoration: none; font-weight: 600;">+ Добавить</a>
+                    {% endif %}
+                    {% if model.admin_url %}
+                        <a href="{{ model.admin_url }}" class="changelink" style="color: var(--text-soft); font-size: 13px; text-decoration: none; font-weight: 500;">Изменить</a>
+                    {% endif %}
+                    </td>
+                    </tr>
+                {% endfor %}
+                </table>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="padding: 20px; color: var(--text-soft);">{% translate "You don't have permission to view or edit anything." %}</p>
+    {% endif %}
+    </div>
+
+    {# Правая колонка: Последние действия (История изменений) #}
+    <div class="module" id="recent-actions-module" style="margin-bottom: 0;">
+        <h2>{% translate 'Recent actions' %}</h2>
+        <div style="padding: 20px; background: var(--paper-card);">
+            <h3 style="font-size: 13px; color: var(--text-soft); margin-top: 0; margin-bottom: 14px; font-weight: 600;">Моя активность</h3>
+            {% load log %}
+            
+            {% get_admin_log 10 as admin_log for_user user %}
+            
+            {% if not admin_log %}
+                <p style="font-size: 13px; color: var(--text-faint); margin: 0;">{% translate 'None available' %}</p>
+            {% else %}
+                <ul class="actionlist" style="display: flex; flex-direction: column; gap: 12px; font-size: 13px; margin: 0; padding: 0; list-style: none !important;">
+                {% for entry in admin_log %}
+                    <li style="border-bottom: 1px solid var(--paper-line); padding-bottom: 8px; list-style-type: none !important; background: none !important;">
+                        {% if entry.is_deletion or not entry.get_admin_url %}
+                            <span style="color: var(--text-main); font-weight: 500;">{{ entry.object_repr }}</span>
+                        {% else %}
+                            <a href="{{ entry.get_admin_url }}" style="color: var(--text-main); font-weight: 600; text-decoration: none;">{{ entry.object_repr }}</a>
+                        {% endif %}
+                        <br>
+                        <span class="quiet" style="font-size: 11px; color: var(--text-faint);">
+                            {% if entry.content_type %}
+                                {% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}
+                            {% else %}
+                                {% translate 'Unknown content' %}
+                            {% endif %}
+                            
+                            <span style="margin-left: 6px; font-weight: 600; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;">
+                                {% if entry.is_addition %}<span style="color: var(--chalk-green);">[созд]</span>{% endif %}
+                                {% if entry.is_change %}<span style="color: var(--chalk-amber-dk);">[изм]</span>{% endif %}
+                                {% if entry.is_deletion %}<span style="color: var(--chalk-red);">[удал]</span>{% endif %}
+                            </span>
+                        </span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

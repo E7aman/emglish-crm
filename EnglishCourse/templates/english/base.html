@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Classbook{% endblock %} · English CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'english/css/base.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo-kids"></div>
+      
+      <div class="brand-text">
+        <span class="brand-name">Smart Kids</span>
+        <span class="brand-sub">Classbook CRM</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{% url 'group_list' %}" class="nav-item {% if request.resolver_match.url_name == 'group_list' %}is-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M3 7.5L12 3l9 4.5-9 4.5-9-4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 10.5v5.2c0 .5 2.2 2.3 5 2.3s5-1.8 5-2.3v-5.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>Группы</span>
+      </a>
+      <a href="{% url 'audit_logs' %}" class="nav-item {% if request.resolver_match.url_name == 'audit_logs' %}is-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5H5A.5.5 0 0 1 4.5 19V5a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9.5h7M8 13h7M8 16.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>Журнал действий</span>
+      </a>
+      <a href="{% url 'chat' %}" class="nav-item {% if request.resolver_match.url_name == 'chat' %}is-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>Чаты</span>
+      </a>
+      {% if request.user.is_staff %}
+      <a href="/admin/" class="nav-item {% if '/admin/' in request.path %}is-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M2 4L5 12L12 6L19 12L22 4L18 19H6L2 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="2" cy="3" r="1" fill="currentColor"/>
+          <circle cx="12" cy="5" r="1" fill="currentColor"/>
+          <circle cx="22" cy="3" r="1" fill="currentColor"/>
+        </svg>
+        <span>Админка</span>
+      </a>
+      {% endif %}
+      <a href="{% url 'teacher_settings' %}" class="nav-item {% if request.resolver_match.url_name == 'teacher_settings' %}is-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>Настройки</span>
+      </a>
+      
+      
+    </nav>
+
+    <div class="sidebar-footer">
+      {% if request.user.is_authenticated %}
+      <div class="user-card">
+        <div class="user-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+        
+        <div class="user-meta">
+          <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <span class="user-role">{% if request.user.is_staff %}Администратор{% else %}Преподаватель{% endif %}</span>
+        </div>
+      </div>
+      
+      <form action="{% url 'logout' %}" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn" title="Выйти">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 16.5L19 12l-4.5-4.5M19 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+      
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="topbar-menu-btn" id="menuToggle" aria-label="Меню">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <div class="topbar-titleblock">
+        {% block header_eyebrow %}<span class="eyebrow">Classbook</span>{% endblock %}
+        <h1 class="topbar-title">{% block page_title %}{% endblock %}</h1>
+      </div>
+      <div class="topbar-actions">
+        {% block header_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <main class="content-area">
+      {% if messages %}
+        <div class="flash-stack">
+          {% for message in messages %}
+            <div class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="{% static 'english/js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

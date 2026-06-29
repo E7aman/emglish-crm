@@ -1,0 +1,24 @@
+{% extends "english/base.html" %}
+{% load static %}
+{% block title %}{% if object %}Редактировать группу{% else %}Новая группа{% endif %}{% endblock %}
+
+{% block header_eyebrow %}<a href="{% url 'group_list' %}" class="eyebrow eyebrow-back">← Назад к спискам</a>{% endblock %}
+{% block page_title %}{% if object %}Редактировать группу "{{ object.title }}"{% else %}Создание новой группы{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; background: var(--paper-card); border: 1px solid var(--paper-line); padding: 30px; border-radius: var(--radius-m); box-shadow: var(--shadow-card);">
+  <form method="post" style="display: flex; flex-direction: column; gap: 20px;">
+    {% csrf_token %}
+    
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <label for="id_title" style="font-weight: 500; font-family: var(--font-body); color: var(--text-soft);">Название группы:</label>
+      <input type="text" name="title" id="id_title" required class="period-input" style="width: 100%; background: var(--ink-900); color: var(--text-main); border: 1px solid var(--paper-line);" value="{{ form.title.value|default:'' }}">
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 10px;">
+      <button type="submit" class="btn btn-amber">Сохранить</button>
+      <a href="{% url 'group_list' %}" class="btn btn-ghost" style="text-decoration: none; text-align: center;">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

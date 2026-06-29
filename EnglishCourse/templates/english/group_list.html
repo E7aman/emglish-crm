@@ -1,0 +1,126 @@
+{% extends "english/base.html" %}
+{% load static %}
+{% block title %}Группы{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'english/css/group.css' %}">{% endblock %}
+
+{% block header_eyebrow %}<span class="eyebrow">{{ groups|length }} {% if groups|length == 1 %}группа{% else %}групп{% endif %} в работе</span>{% endblock %}
+{% block page_title %}Мои группы{% endblock %}
+{% block header_actions %}
+  <a href="{% url 'group_create' %}" class="btn btn-amber">
+    <svg viewBox="0 0 24 24" fill="none" style="width: 18px; height: 18px; margin-right: 4px; vertical-align: middle;">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Новая группа
+  </a>
+{% endblock %}
+
+{% block content %}
+
+{% if groups %}
+<div class="group-grid" style="max-width: 900px; display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 18px;">
+  {% for group in groups %}
+  <a href="{% url 'group_journal' group.id %}" class="group-card">
+    <div class="group-card-top">
+      <span class="group-card-tab">{{ group.title|slice:":2"|upper }}</span>
+      
+      <div class="group-card-menu" style="display: flex; gap: 8px; align-items: center;">
+        
+        <div class="gcard-icon-btn" title="Редактировать" onclick="event.preventDefault(); window.location.href='{% url 'group_update' group.id %}';" style="cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="width: 16px !important; height: 16px !important; display: block;">
+            <path d="M15.7 4.3a1.5 1.5 0 0 1 2.1 0l1.9 1.9a1.5 1.5 0 0 1 0 2.1L8.3 19.7 4 21l1.3-4.3L16.7 4.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        
+        <div class="gcard-icon-btn delete-group-trigger" title="Удалить группу" 
+             style="color: var(--coral-400); cursor: pointer; display: flex; align-items: center; justify-content: center;"
+             data-url="{% url 'group_delete' group.id %}"
+             data-title="{{ group.title }}"
+             onclick="event.preventDefault(); openDeleteModal(this);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="width: 16px !important; height: 16px !important; display: block;">
+            <path d="M19 7l-.8 12.3c0 .7-.6 1.3-1.3 1.3H7.1c-.7 0-1.3-.6-1.3-1.3L5 7m5-3h4a1 1 0 0 1 1 1v2H9V5a1 1 0 0 1 1-1zm-4 3h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+    
+    <h3 class="group-card-title">{{ group.title }}</h3>
+    <div class="group-card-meta">
+      <span class="meta-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="width: 14px !important; height: 14px !important; margin-right: 4px; vertical-align: middle;">
+          <path d="M5 19c0-2.8 2.2-5 5-5h0c2.8 0 5 2.2 5 5M14.5 14a4 4 0 1 0 0-8M17 19c0-1.9-1-3.6-2.5-4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="10" cy="9.5" r="3" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        {{ group.students.count }} студент{{ group.students.count|pluralize:"," }}
+      </span>
+      {% if request.user.is_staff %}
+      <span class="meta-pill meta-pill-muted">{{ group.teacher.username }}</span>
+      {% endif %}
+    </div>
+    <span class="group-card-cta">Открыть журнал →</span>
+  </a>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+  <svg class="empty-illustration" viewBox="0 0 160 120" fill="none" style="width: 100%; max-width: 200px; height: auto;">
+    <rect x="20" y="18" width="120" height="84" rx="6" stroke="#3A3F58" stroke-width="2"/>
+    <path d="M20 38h120" stroke="#3A3F58" stroke-width="2"/>
+    <path d="M40 58h60M40 70h80M40 82h45" stroke="#2A2F4A" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="118" cy="92" r="16" fill="#7B6CF6"/>
+    <path d="M111 92h14M118 85v14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>
+  <h3>Пока нет ни одной группы</h3>
+  <p>Создайте первую группу, чтобы начать вести журнал посещений и оплат.</p>
+  <a href="{% url 'group_create' %}" class="btn btn-amber">Создать группу</a>
+</div>
+{% endif %}
+
+
+<dialog id="delete-modal" class="custom-modal">
+  <div class="modal-content">
+    <h3>Удаление группы</h3>
+    <p>Вы уверены, что хотите удалить группу <strong id="modal-group-title"></strong> со всеми студентами? Это действие необратимо.</p>
+    
+    <div class="modal-buttons">
+      <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Отмена</button>
+      <form id="global-delete-form" method="POST" action="">
+        {% csrf_token %}
+        <button type="submit" class="btn-confirm">Да, удалить</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+
+<script>
+  const modal = document.getElementById('delete-modal');
+  const deleteForm = document.getElementById('global-delete-form');
+  const modalTitle = document.getElementById('modal-group-title');
+
+  function openDeleteModal(element) {
+    const url = element.getAttribute('data-url');
+    const title = element.getAttribute('data-title');
+    
+    // Динамически настраиваем форму удаления под выбранную группу
+    deleteForm.setAttribute('action', url);
+    modalTitle.textContent = `«${title}»`;
+    
+    // Открываем модальное окно
+    modal.showModal();
+  }
+
+  function closeDeleteModal() {
+    modal.close();
+  }
+
+  // Закрытие модалки при клике на оверлей (вне контента окна)
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.close();
+    }
+  });
+</script>
+
+{% endblock %}

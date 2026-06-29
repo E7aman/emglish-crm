@@ -1,0 +1,40 @@
+{% extends "english/base.html" %}
+
+{% block title %}Настройки профиля · Classbook{% endblock %}
+
+{% block header_eyebrow %}
+  <a href="{% url 'group_list' %}" class="eyebrow eyebrow-back">← Назад к группам</a>
+{% endblock %}
+
+{% block page_title %}Настройки уведомлений{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; width: 100%; margin-top: 10px;">
+  <form method="post" style="display: flex; flex-direction: column; gap: 24px;">
+    {% csrf_token %}
+    
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <label for="id_email" style="font-weight: 500; font-family: 'Inter', sans-serif; color: var(--text-main);">Ваш рабочий Email:</label>
+      
+      <input type="email" name="email" id="id_email" required 
+             class="period-input" 
+             style="width: 100%;"
+             value="{{ form.email.value|default:'' }}" 
+             placeholder="example@mail.com">
+      
+      <small style="color: var(--text-soft); font-size: 13px; line-height: 1.4; font-family: 'Inter', sans-serif;">
+        На этот адрес система будет отправлять вам автоматические отчеты по дедлайнам и долгам студентов.
+      </small>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <button type="submit" class="btn btn-primary" style="font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; height: 42px; padding: 0 20px;">
+        Сохранить изменения
+      </button>
+      <a href="{% url 'group_list' %}" style="color: var(--text-soft); text-decoration: none; font-size: 14px; font-family: 'Inter', sans-serif; font-weight: 500; padding: 10px 12px;">
+        Отмена
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
