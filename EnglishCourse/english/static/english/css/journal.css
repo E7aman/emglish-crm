@@ -78,9 +78,28 @@
   min-height:60px;
   padding:0 22px;
   border-bottom:1px solid transparent;
-  transition:background .15s ease;
+  transition:background .15s ease, box-shadow .15s ease;
 }
 .ledger-row:not(.ledger-head):hover{ background:rgba(232,163,61,.05); }
+
+/* ---------------- ПОДСВЕТКА СТРОК ПО СТАТУСУ ОПЛАТЫ ---------------- */
+.ledger-row[data-status="PAID"]{
+  background:linear-gradient(90deg, rgba(79,203,141,.13), rgba(79,203,141,.02) 65%);
+  box-shadow:inset 3px 0 0 0 var(--chalk-green);
+}
+.ledger-row[data-status="DEBT"]{
+  background:linear-gradient(90deg, rgba(240,98,95,.14), rgba(240,98,95,.02) 65%);
+  box-shadow:inset 3px 0 0 0 var(--chalk-red);
+}
+.ledger-row[data-status="NOT_PAID"]{
+  box-shadow:inset 3px 0 0 0 var(--paper-line);
+}
+.ledger-row[data-status="PAID"]:not(.ledger-head):hover{
+  background:linear-gradient(90deg, rgba(79,203,141,.2), rgba(79,203,141,.03) 65%);
+}
+.ledger-row[data-status="DEBT"]:not(.ledger-head):hover{
+  background:linear-gradient(90deg, rgba(240,98,95,.21), rgba(240,98,95,.03) 65%);
+}
 
 .ledger-head{
   background:var(--ink-900);

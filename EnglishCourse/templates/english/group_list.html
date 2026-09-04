@@ -16,6 +16,23 @@
 
 {% block content %}
 
+{% if request.user.is_staff and teachers %}
+<div class="filter-bar">
+  <form method="get" id="teacherFilterForm" class="teacher-filter">
+    <svg class="teacher-filter-icon" viewBox="0 0 24 24" fill="none">
+      <path d="M5 19c0-2.8 2.2-5 5-5h4c2.8 0 5 2.2 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+    <select name="teacher" id="teacherFilterSelect" onchange="document.getElementById('teacherFilterForm').submit()">
+      <option value="">Все преподаватели</option>
+      {% for teacher in teachers %}
+      <option value="{{ teacher.id }}" {% if selected_teacher == teacher.id %}selected{% endif %}>{{ teacher.get_full_name|default:teacher.username }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+{% endif %}
+
 {% if groups %}
 <div class="group-grid" style="max-width: 900px; display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 18px;">
   {% for group in groups %}

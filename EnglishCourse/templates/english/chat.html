@@ -1,67 +1,59 @@
 {% extends "english/base.html" %}
+{% load static %}
 
 {% block title %}Чаты · Classbook{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'english/css/chat.css' %}">{% endblock %}
 {% block page_title %}Внутренние чаты{% endblock %}
 
 {% block content %}
-<div style="display: flex; height: calc(100vh - 140px); background: #ffffff; border: 1px solid var(--paper-line); border-radius: 8px; overflow: hidden; margin-top: 10px;">
-  
-  <div style="width: 280px; border-right: 1px solid var(--paper-line); display: flex; flex-direction: column; background: var(--paper);">
-    <div style="padding: 16px; font-weight: 600; border-bottom: 1px solid var(--paper-line); color: #ffffff;">Коллеги</div>
-    <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px;">
+<div class="chat-shell {% if active_recipient %}has-active{% endif %}">
+
+  <aside class="chat-contacts">
+    <div class="chat-contacts-head">Коллеги</div>
+    <div class="chat-contacts-list">
       {% for u in users %}
-        <a href="?with_user={{ u.id }}" 
-           style="display: block; padding: 12px; border-radius: 6px; text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 14px; transition: background 0.2s;
-                  {% if active_recipient.id == u.id %}background: var(--ink-900); color: #fff;{% else %}hover: background: rgba(0,0,0,0.03);{% endif %}">
-          👤 {{ u.first_name|default:u.username }}
+        <a href="?with_user={{ u.id }}" class="chat-contact {% if active_recipient.id == u.id %}is-active{% endif %}">
+          <span class="chat-contact-avatar">{{ u.first_name|default:u.username|slice:":1"|upper }}</span>
+          <span class="chat-contact-name">{{ u.first_name|default:u.username }}</span>
         </a>
+      {% empty %}
+        <div class="chat-empty-hint">Пока нет других пользователей в системе.</div>
       {% endfor %}
     </div>
-  </div>
+  </aside>
 
-  <div style="flex: 1; display: flex; flex-direction: column; background: var(--ink-900);">
+  <section class="chat-main">
     {% if active_recipient %}
-      <div style="padding: 16px; border-bottom: 1px solid var(--paper-line); font-weight: 600; color: #ffffff;">
-        Диалог с: {{ active_recipient.first_name|default:active_recipient.username }}
+      <div class="chat-main-head">
+        <a href="{% url 'chat' %}" class="chat-back-btn" aria-label="Назад к списку чатов">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="chat-contact-avatar chat-main-avatar">{{ active_recipient.first_name|default:active_recipient.username|slice:":1"|upper }}</span>
+        <span>Диалог с: {{ active_recipient.first_name|default:active_recipient.username }}</span>
       </div>
 
-      <div id="chat-box" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: var(--ink-900);">
+      <div id="chat-box" class="chat-box">
         {% for msg in messages_history %}
-          <div style="display: flex; flex-direction: column; max-width: 70%; 
-                      {% if msg.sender == request.user %}align-self: flex-end; align-items: flex-end;{% else %}align-self: flex-start; align-items: flex-start;{% endif %}">
-              
-              <div style="padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; background: var(--ink-700); color: #ffffff;
-                          {% if msg.sender == request.user %}border-bottom-right-radius: 2px; background: #5045aa;{% else %}border-bottom-left-radius: 2px;{% endif %}">
-              {{ msg.text }}
-            </div>
-            <small style="font-size: 11px; color: var(--text-faint); margin-top: 4px;">
-              {{ msg.timestamp|date:"H:i" }}
-            </small>
+          <div class="chat-bubble-wrap {% if msg.sender == request.user %}is-mine{% else %}is-theirs{% endif %}">
+            <div class="chat-bubble">{{ msg.text }}</div>
+            <small class="chat-bubble-time">{{ msg.timestamp|date:"H:i" }}</small>
           </div>
         {% empty %}
-          <div style="text-align: center; color: var(--text-faint); margin-top: 40px; font-size: 14px;">Здесь будет история ваших сообщений. Напишите что-нибудь!</div>
+          <div class="chat-empty-hint">Здесь будет история ваших сообщений. Напишите что-нибудь!</div>
         {% endfor %}
       </div>
 
-      <form method="post" style="padding: 16px; border-top: 1px solid var(--paper-line); display: flex; gap: 12px; background: transparent;">
-  {% csrf_token %}
-  
-  <input type="text" 
-         name="text" 
-         placeholder="Введите сообщение..." 
-         required 
-         autocomplete="off" 
-         style="flex: 1; height: 42px; padding: 0 12px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--ink-900); color: #ffffff;">
-         
-  <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 20px;">Отправить</button>
-</form>
-      
+      <form method="post" class="chat-input-form">
+        {% csrf_token %}
+        <input type="text" name="text" placeholder="Введите сообщение..." required autocomplete="off" class="chat-input">
+        <button type="submit" class="btn btn-primary chat-send-btn">Отправить</button>
+      </form>
+
     {% else %}
-      <div style="flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-faint); font-size: 15px; background: var(--paper);">
-        ← Выберите коллегу из списка слева, чтобы начать переписку
-      </div>
+      <div class="chat-placeholder">← Выберите коллегу из списка слева, чтобы начать переписку</div>
     {% endif %}
-  </div>
+  </section>
+
 </div>
 
 <script>
@@ -85,16 +77,16 @@
                   // Создаем виртуальный парсер для полученной страницы
                   const parser = new DOMParser();
                   const doc = parser.parseFromString(html, 'text/html');
-                  
+
                   // Вытаскиваем новое окно сообщений из ответа
                   const newChatBox = doc.getElementById('chat-box');
-                  
+
                   // Если количество сообщений изменилось — обновляем блок на экране
                   if (newChatBox && chatBox && newChatBox.innerHTML !== chatBox.innerHTML) {
                       const wasAtBottom = chatBox.scrollHeight - chatBox.scrollTop <= chatBox.clientHeight + 100;
-                      
+
                       chatBox.innerHTML = newChatBox.innerHTML;
-                      
+
                       // Если юзер читал старые сообщения наверху, не дергаем экран,
                       // но если он был внизу — роняем скролл до упора вниз
                       if (wasAtBottom) {

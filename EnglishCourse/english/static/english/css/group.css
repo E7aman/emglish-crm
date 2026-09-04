@@ -1,3 +1,38 @@
+/* ---------------- FILTER (сортировка по преподавателям) ---------------- */
+.filter-bar{
+  display:flex;
+  margin-bottom:22px;
+}
+.teacher-filter{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+}
+.teacher-filter-icon{
+  position:absolute;
+  left:13px;
+  width:16px; height:16px;
+  color:var(--text-faint);
+  pointer-events:none;
+}
+.teacher-filter select{
+  appearance:none;
+  -webkit-appearance:none;
+  min-width:230px;
+  padding:10px 38px 10px 38px;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%237E7E86' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  background-size:16px;
+}
+.teacher-filter select:hover,
+.teacher-filter select:focus{
+  color:var(--text-main);
+}
+
 .group-grid{
   display:grid;
   grid-template-columns:repeat(auto-fill, minmax(252px, 1fr));

@@ -26,8 +26,23 @@ class GroupListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         # Админ видит все группы, препод — только свои
         if self.request.user.is_staff:
-            return Group.objects.all().select_related('teacher')
+            qs = Group.objects.all().select_related('teacher')
+            teacher_id = self.request.GET.get('teacher')
+            if teacher_id:
+                qs = qs.filter(teacher_id=teacher_id)
+            return qs
         return Group.objects.filter(teacher=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Список преподов для фильтра доступен только админу
+        if self.request.user.is_staff:
+            context['teachers'] = User.objects.filter(
+                teaching_groups__isnull=False
+            ).distinct().order_by('username')
+            selected_teacher = self.request.GET.get('teacher')
+            context['selected_teacher'] = int(selected_teacher) if selected_teacher else None
+        return context
 
 
 # ==========================================

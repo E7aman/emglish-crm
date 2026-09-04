@@ -1,0 +1,239 @@
+/* ==========================================================
+   TOOLBAR / PERIOD PICKER / SUMMARY
+   ========================================================== */
+.eyebrow-back{ cursor:pointer; transition:color .15s; }
+.eyebrow-back:hover{ color:var(--ink-900); }
+
+.journal-toolbar{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap:20px; flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.period-form{ display:flex; flex-direction:column; gap:6px; }
+.period-label{
+  display:flex; align-items:center; gap:6px;
+  font-size:12px; font-weight:600; color:var(--text-soft);
+  text-transform:uppercase; letter-spacing:.04em;
+}
+.period-label svg{ width:14px; height:14px; }
+.period-input{
+  font-family:var(--font-mono);
+  font-size:15px; font-weight:600; color:var(--ink-900);
+  border:1.5px solid var(--paper-line);
+  border-radius:var(--radius-m);
+  padding:9px 14px;
+  background:var(--paper-card);
+}
+.period-input:hover{ border-color:var(--chalk-amber); }
+
+.journal-summary{ display:flex; gap:10px; flex-wrap:wrap; }
+.summary-chip{
+  display:flex; flex-direction:column; align-items:flex-start;
+  background:var(--paper-card);
+  border:1px solid var(--paper-line);
+  border-radius:var(--radius-m);
+  padding:10px 16px;
+  min-width:96px;
+}
+.summary-num{ font-family:var(--font-display); font-weight:700; font-size:21px; color:var(--ink-900); line-height:1.1; }
+.summary-label{ font-size:11.5px; color:var(--text-soft); margin-top:1px; }
+.summary-chip-green .summary-num{ color:var(--chalk-green); }
+.summary-chip-red .summary-num{ color:var(--chalk-red); }
+.summary-chip-amber .summary-num{ color:var(--chalk-amber-dk); font-family:var(--font-mono); }
+
+/* ==========================================================
+   LEDGER — журнал-ведомость в линейку
+   ========================================================== */
+.ledger-wrap{ display:flex; flex-direction:column; gap:0; }
+
+.ledger{
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 60px,
+      var(--paper-line) 60px,
+      var(--paper-line) 61px
+    ),
+    var(--paper-card);
+  border:1px solid var(--paper-line);
+  border-radius:var(--radius-l) var(--radius-l) 0 0;
+  overflow:hidden;
+  position:relative;
+}
+.ledger::before{
+  /* красная маржинальная линия, как в школьной тетради */
+  content:"";
+  position:absolute; top:0; bottom:0; left:230px;
+  width:1px;
+  background:rgba(199,84,80,.18);
+  pointer-events:none;
+}
+
+.ledger-row{
+  display:grid;
+  grid-template-columns: 1.9fr .8fr 1.05fr .95fr 1.7fr 76px;
+  align-items:center;
+  min-height:60px;
+  padding:0 22px;
+  border-bottom:1px solid transparent;
+  transition:background .15s ease, box-shadow .15s ease;
+}
+.ledger-row:not(.ledger-head):hover{ background:rgba(232,163,61,.05); }
+
+/* ---------------- ПОДСВЕТКА СТРОК ПО СТАТУСУ ОПЛАТЫ ---------------- */
+.ledger-row[data-status="PAID"]{
+  background:linear-gradient(90deg, rgba(79,203,141,.13), rgba(79,203,141,.02) 65%);
+  box-shadow:inset 3px 0 0 0 var(--chalk-green);
+}
+.ledger-row[data-status="DEBT"]{
+  background:linear-gradient(90deg, rgba(240,98,95,.14), rgba(240,98,95,.02) 65%);
+  box-shadow:inset 3px 0 0 0 var(--chalk-red);
+}
+.ledger-row[data-status="NOT_PAID"]{
+  box-shadow:inset 3px 0 0 0 var(--paper-line);
+}
+.ledger-row[data-status="PAID"]:not(.ledger-head):hover{
+  background:linear-gradient(90deg, rgba(79,203,141,.2), rgba(79,203,141,.03) 65%);
+}
+.ledger-row[data-status="DEBT"]:not(.ledger-head):hover{
+  background:linear-gradient(90deg, rgba(240,98,95,.21), rgba(240,98,95,.03) 65%);
+}
+
+.ledger-head{
+  background:var(--ink-900);
+  color:#C7CCD6;
+  font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
+  min-height:46px;
+  border-radius:var(--radius-l) var(--radius-l) 0 0;
+}
+
+.ledger-cell{ padding:8px 10px; display:flex; align-items:center; }
+.ledger-cell-num{ justify-content:flex-end; text-align:right; }
+.ledger-cell-status{ justify-content:flex-start; position:relative; }
+.ledger-cell-actions{ justify-content:flex-end; gap:4px; }
+
+.ledger-cell-student{ gap:10px; }
+.student-avatar{
+  width:30px; height:30px; border-radius:50%; flex-shrink:0;
+  background:var(--paper);
+  border:1px solid var(--paper-line);
+  color:var(--ink-700);
+  font-family:var(--font-display); font-weight:700; font-size:13px;
+  display:flex; align-items:center; justify-content:center;
+}
+.student-name{ font-size:14.5px; font-weight:600; color:var(--ink-900); }
+
+.ledger-input{
+  width:100%;
+  max-width:90px;
+  text-align:right;
+  font-family:var(--font-mono);
+  font-size:14.5px; font-weight:500; color:var(--ink-900);
+  border:1px solid transparent;
+  border-radius:7px;
+  padding:7px 9px;
+  background:transparent;
+  transition:border-color .15s, background .15s;
+}
+.ledger-input:hover{ background:var(--paper); }
+.ledger-input:focus{ background:#fff; border-color:var(--chalk-amber); outline:none; }
+
+.price-field{ display:flex; align-items:center; gap:4px; max-width:96px; }
+.price-currency{ font-family:var(--font-mono); font-size:13px; color:var(--text-faint); }
+
+.total-cost{
+  font-family:var(--font-mono); font-weight:600; font-size:15px;
+  color:var(--ink-900);
+}
+
+/* ---------------- STAMPS ---------------- */
+.stamp-select{ display:flex; gap:6px; }
+.stamp{
+  border:1.6px solid;
+  border-radius:7px;
+  background:transparent;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  padding:7px 10px;
+  cursor:pointer;
+  transform:rotate(-2deg);
+  opacity:.45;
+  transition:opacity .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.stamp:hover{ opacity:.8; }
+
+.stamp-not_paid{ color:var(--chalk-grey); border-color:var(--chalk-grey); }
+.stamp-paid{ color:var(--chalk-green); border-color:var(--chalk-green); transform:rotate(2deg); }
+.stamp-debt{ color:var(--chalk-red); border-color:var(--chalk-red); transform:rotate(-3deg); }
+
+.stamp.is-active{
+  opacity:1;
+  box-shadow:0 0 0 3px color-mix(in srgb, currentColor 14%, transparent);
+}
+.stamp-not_paid.is-active{ background:var(--chalk-grey-bg); }
+.stamp-paid.is-active{ background:var(--chalk-green-bg); }
+.stamp-debt.is-active{ background:var(--chalk-red-bg); }
+
+@keyframes stampSlam{
+  0%   { transform: scale(1.9) rotate(-8deg); opacity:0; }
+  55%  { transform: scale(.94) rotate(2deg); opacity:1; }
+  100% { transform: scale(1) rotate(var(--rot, 0deg)); opacity:1; }
+}
+.stamp-not_paid{ --rot:-2deg; }
+.stamp-paid{ --rot:2deg; }
+.stamp-debt{ --rot:-3deg; }
+.stamp.is-active.stamp-slam{ animation: stampSlam .32s cubic-bezier(.2,1.4,.4,1); }
+
+.row-icon-btn{
+  width:28px; height:28px; border-radius:7px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text-faint);
+  transition:background .15s, color .15s;
+}
+.row-icon-btn svg{ width:14px; height:14px; }
+.row-icon-btn:hover{ background:var(--paper); color:var(--ink-900); }
+.row-icon-danger:hover{ background:var(--chalk-red-bg); color:var(--chalk-red); }
+
+/* ---------------- FOOTER ---------------- */
+.ledger-footer{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; flex-wrap:wrap;
+  background:var(--paper-card);
+  border:1px solid var(--paper-line);
+  border-top:none;
+  border-radius:0 0 var(--radius-l) var(--radius-l);
+  padding:16px 22px;
+}
+.ledger-footer-hint{ font-size:13px; color:var(--text-soft); }
+.ledger-footer-hint strong{ color:var(--ink-900); font-family:var(--font-mono); }
+
+/* ---------------- RESPONSIVE ---------------- */
+@media (max-width: 900px){
+  .ledger{ border-radius:var(--radius-m); overflow-x:auto; }
+  .ledger-row{ grid-template-columns: 160px 80px 100px 90px 220px 64px; min-width:720px; }
+  .ledger::before{ display:none; }
+}
+
+/* ==========================================================
+   EMPTY STATE STYLES
+   ========================================================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-illustration {
+  width: 100%;
+  max-width: 160px; /* Управляет максимальной шириной SVG */
+  height: auto;     /* Сохраняет пропорции 160x120 */
+  margin-bottom: 20px;
+}
